@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T20:30:00+01:00",
+  "title": "Design System: YouTube MP3",
+  "extensions": {
+    "colorMeta": {
+      "stage": { "role": "neutral", "displayName": "Scène", "canonical": "#17161A", "tonalRamp": ["#0B0A0D", "#111014", "#17161A", "#232228", "#34333B", "#5A5862", "#A6A4AD", "#EDEBE6"] },
+      "sheet": { "role": "neutral", "displayName": "Feuille", "canonical": "#F7F7F4", "tonalRamp": ["#46464C", "#5E5C66", "#A3A19A", "#CFCDC6", "#DEDCD6", "#EAE8E1", "#EFEEE9", "#F7F7F4"] },
+      "ink": { "role": "neutral", "displayName": "Encre", "canonical": "#121212" },
+      "gaffer": { "role": "neutral", "displayName": "Gaffer", "canonical": "#46464C" },
+      "tape-yellow": { "role": "primary", "displayName": "Scotch jaune", "canonical": "#F2E64A", "tonalRamp": ["#4A4510", "#7A7219", "#AFA425", "#D9CC33", "#F2E64A", "#F5EC78", "#F9F3A9", "#FCF9D8"] },
+      "tape-pink": { "role": "secondary", "displayName": "Scotch rose", "canonical": "#FF4F8B", "tonalRamp": ["#4D0F25", "#80193D", "#B82358", "#E83470", "#FF4F8B", "#FF7FA9", "#FFB0CA", "#FFE0EA"] },
+      "tape-green": { "role": "tertiary", "displayName": "Scotch vert", "canonical": "#3DD68C", "tonalRamp": ["#0E3F28", "#176642", "#20935E", "#2CB977", "#3DD68C", "#6FE2AA", "#A3EDC9", "#D6F8E7"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "En-tête SETLIST · N TITRES, état vide." },
+      "track-title": { "displayName": "Titre de piste", "purpose": "Titres et numéros des pistes, en capitales." },
+      "body": { "displayName": "Texte", "purpose": "Libellés, réglages, état des pistes." },
+      "meta": { "displayName": "Informations", "purpose": "Durée, débit, piste de playlist, message d'erreur." },
+      "log": { "displayName": "Journal", "purpose": "Journal déplié uniquement." }
+    },
+    "shadows": [
+      { "name": "sheet-rest", "value": "0 4px 16px rgba(0,0,0,0.30)", "purpose": "La feuille posée sur la scène ; seule ombre de l'application." }
+    ],
+    "motion": [
+      { "name": "marker-strike", "value": "420ms cubic-bezier(0.33, 1, 0.68, 1)", "purpose": "Trait de marqueur dessiné de gauche à droite sur une piste devenue prête." },
+      { "name": "indeterminate-sweep", "value": "33ms frame, 1.8% step", "purpose": "Segment qui parcourt la barre quand la durée est inconnue." }
+    ],
+    "breakpoints": [
+      { "name": "window-min", "value": "820px" },
+      { "name": "window-default", "value": "980px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton Ajouter",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale, unique aplat jaune de la scène.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 20 20\" fill=\"none\" stroke=\"#121212\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M10 4v12M4 10h12\"/></svg>AJOUTER</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 6px; background: #F2E64A; color: #121212; border: none; border-radius: 6px; height: 42px; padding: 0 22px; font-family: 'Barlow Condensed', Bahnschrift, sans-serif; font-weight: 700; font-size: 17px; letter-spacing: 0.02em; cursor: pointer; } .ds-btn-primary:hover { background: #F5EC78; } .ds-btn-primary:focus-visible { outline: 2px solid #F7F7F4; outline-offset: -2px; }"
+    },
+    {
+      "name": "Champ de liens",
+      "kind": "input",
+      "refersTo": "input-link",
+      "description": "Collage d'un ou plusieurs liens, pleine largeur.",
+      "html": "<input class=\"ds-input-link\" placeholder=\"Colle un ou plusieurs liens YouTube, ou dépose-les sur la fenêtre\">",
+      "css": ".ds-input-link { width: 100%; background: #232228; color: #EDEBE6; border: 1px solid #34333B; border-radius: 6px; height: 42px; padding: 0 14px; font-family: Barlow, 'Segoe UI', sans-serif; font-size: 15px; } .ds-input-link::placeholder { color: #A6A4AD; } .ds-input-link:focus-visible { outline: none; border-color: #F2E64A; }"
+    },
+    {
+      "name": "Bouton de scène",
+      "kind": "button",
+      "refersTo": "button-stage",
+      "description": "Actions secondaires sur fond sombre.",
+      "html": "<button class=\"ds-btn-stage\">Ouvrir le dossier</button>",
+      "css": ".ds-btn-stage { background: transparent; color: #EDEBE6; border: 1px solid #34333B; border-radius: 6px; padding: 6px 12px; font-family: Barlow, 'Segoe UI', sans-serif; font-size: 14px; cursor: pointer; } .ds-btn-stage:hover { background: #232228; } .ds-btn-stage:focus-visible { outline: 2px solid #F2E64A; outline-offset: 1px; }"
+    },
+    {
+      "name": "Interrupteur",
+      "kind": "custom",
+      "refersTo": "toggle-switch",
+      "description": "Réglage on/off, libellé cliquable.",
+      "html": "<label class=\"ds-switch\"><input type=\"checkbox\" checked><span class=\"ds-track\"></span>Playlists entières</label>",
+      "css": ".ds-switch { display: inline-flex; align-items: center; gap: 10px; color: #EDEBE6; font-family: Barlow, 'Segoe UI', sans-serif; font-size: 14px; cursor: pointer; } .ds-switch input { position: absolute; opacity: 0; } .ds-track { width: 30px; height: 16px; border-radius: 8px; background: #3A3A40; position: relative; } .ds-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #EDEBE6; } .ds-switch input:checked + .ds-track { background: #3DD68C; } .ds-switch input:checked + .ds-track::after { left: 16px; background: #121212; } .ds-switch input:focus-visible + .ds-track { outline: 1.5px solid #F2E64A; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ligne de setlist",
+      "kind": "custom",
+      "refersTo": "setlist-row",
+      "description": "Piste numérotée ; prête = rayée au marqueur, en cours = scotch jaune, échec = scotch rose et croix.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-row ds-done\"><span class=\"ds-num\">1</span><div><div class=\"ds-title\">Massive Attack — Teardrop</div><div class=\"ds-meta\">5:29 · 192 kbit/s</div></div><span class=\"ds-status\">Prêt · Teardrop.mp3</span></div><div class=\"ds-row ds-active\"><span class=\"ds-num\">2</span><div><div class=\"ds-title\">Daft Punk — Veridis Quo</div><div class=\"ds-meta\">5:44 · 192 kbit/s</div></div><span class=\"ds-status\">Téléchargement (64 %)</span></div><div class=\"ds-row ds-failed\"><span class=\"ds-num\">✕</span><div><div class=\"ds-title\">youtu.be/xxxxxxxxxxx</div><div class=\"ds-meta\">Vidéo indisponible : vérifie le lien ou retire-le</div></div><span class=\"ds-status\">Échec</span></div></div>",
+      "css": ".ds-sheet { background: #F7F7F4; padding: 8px 16px; border-radius: 2px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); } .ds-row { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; height: 52px; border-bottom: 1px solid #DEDCD6; color: #121212; } .ds-row:hover { background: #EFEEE9; } .ds-num { justify-self: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 18px; width: 34px; height: 28px; display: grid; place-items: center; } .ds-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: 0.02em; } .ds-meta { font-family: Barlow, sans-serif; font-size: 12px; color: #5E5C66; } .ds-status { font-family: Barlow, sans-serif; font-size: 13px; font-weight: 600; padding-right: 8px; } .ds-done .ds-title { color: #5E5C66; text-decoration: line-through 2.8px #121212; } .ds-done .ds-num { color: #5E5C66; } .ds-active .ds-num { background: #F2E64A; transform: rotate(-2.5deg); } .ds-failed .ds-num { background: #FF4F8B; transform: rotate(2deg); } .ds-failed .ds-meta { color: #121212; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La setlist de scène",
+    "overview": "La file de conversion est la setlist d'un concert : une feuille blanche scotchée au gaffer sur une scène sombre, les morceaux numérotés en capitales condensées, rayés au marqueur quand ils sont joués. On colle des liens, on laisse la fenêtre en fond, et l'état de chaque piste se lit d'un coup d'œil en revenant, sans lire de pourcentage.\n\nC'est un outil (mode Operate) : la densité, la lisibilité et les gestes connus de Windows passent avant l'expression. L'univers tient dans des détails précis, pas dans du décor : deux bandes de gaffer, un scotch jaune sur la piste en cours, un trait de marqueur qui se dessine de gauche à droite sur une piste prête. Refus assumé de la liste grise à barres de progression bleues des convertisseurs habituels.",
+    "keyCharacteristics": [
+      "Scène charbon autour d'une seule feuille claire, qui porte toute l'information.",
+      "Lignes denses de 52 px, numérotées, titres en Barlow Condensed capitales.",
+      "Chaque état se lit sans la couleur : rayé (prêt), pointillé (annulé), croix (échec), scotch (en cours).",
+      "Aplats seulement : pas de dégradé, pas de flou, une seule ombre (la feuille posée).",
+      "Rien ne disparaît tant qu'on ne vide pas les terminés."
+    ],
+    "rules": [
+      { "name": "La règle du scotch", "body": "Jaune, rose et vert sont des états, jamais de la décoration. Une couleur de scotch qui apparaît sans état à signaler est une faute.", "section": "colors" },
+      { "name": "La règle de l'état sans couleur", "body": "Chaque état doit rester lisible en niveaux de gris : le trait, la croix, le pointillé ou le scotch portent le sens, la couleur ne fait que le renforcer.", "section": "colors" },
+      { "name": "La règle de la famille unique", "body": "Barlow partout, en largeur normale ou condensée. Pas de deuxième famille, sauf le mono du journal.", "section": "typography" },
+      { "name": "La règle de la feuille posée", "body": "Une seule ombre dans toute l'application, sous la feuille. Aucun bouton, menu ou ligne n'a d'ombre.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do réserver le scotch jaune (#F2E64A) à l'action principale et à ce qui est en cours.",
+      "Do marquer chaque changement d'état par une marque (trait, croix, scotch), jamais par un fondu.",
+      "Do garder les pistes terminées visibles jusqu'à « Vider les terminés ».",
+      "Do écrire les erreurs comme une consigne (« vérifie le lien ou retire-le »)."
+    ],
+    "donts": [
+      "Don't utiliser de barre de progression bleue ni de liste grise générique.",
+      "Don't ajouter de dégradé, de flou ou une ombre autre que celle de la feuille.",
+      "Don't utiliser la couleur seule pour porter un état.",
+      "Don't introduire une deuxième famille de caractères dans l'interface."
+    ]
+  }
+}
