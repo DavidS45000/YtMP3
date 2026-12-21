@@ -25,11 +25,14 @@ de rouvrir la session après l'installation.
 ## Installation
 
 ```powershell
-uv venv --python 3.13 --seed .venv
+uv python install 3.13
+& (uv python find 3.13) -m venv .venv
 uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
 ```
 
-`--seed` installe pip dans l'environnement : le bouton « Mettre à jour yt-dlp » en a besoin.
+Le venv est créé par le module `venv` standard, **pas par `uv venv`** : uv 0.12 pose un
+`pythonw.exe` en mode console, ce qui ouvre une fenêtre CMD à chaque lancement de l'application.
+Le `venv` standard installe aussi pip, dont la mise à jour de yt-dlp depuis l'application a besoin.
 
 ## Lancement
 
@@ -37,30 +40,59 @@ uv pip install --python .venv\Scripts\python.exe -e ".[dev]"
 .venv\Scripts\youtubemp3.exe
 ```
 
-L'exécutable est sans console. Un raccourci Windows peut pointer directement dessus.
+L'exécutable est sans console. Un raccourci Windows peut pointer directement dessus, avec
+l'icône `src\youtubemp3\gui\assets\icon.ico`.
 
-Utilisation : copier un lien YouTube, ouvrir l'application (le lien du presse-papiers est repris
-automatiquement), puis cliquer sur « Convertir en MP3 ». Pour un lien de vidéo issue d'une
-playlist, cocher « Convertir toute la playlist » pour tout récupérer : les pistes vont alors dans un
-sous-dossier au nom de la playlist, numérotées.
+### La setlist
 
-Le dossier de sortie (par défaut `~/Music/YouTube MP3`) et le débit (par défaut 192 kbit/s) sont
-mémorisés d'une session à l'autre.
+Chaque lien ajouté devient une ligne de la setlist ; les conversions s'enchaînent une par une
+pendant qu'on continue d'en ajouter. Quatre façons d'ajouter des liens :
+
+- coller un lien dans le champ puis Entrée ou « Ajouter » ;
+- coller un bloc de plusieurs liens (un par ligne, ou séparés par des espaces) : tous sont ajoutés ;
+- glisser-déposer des liens ou du texte sur la fenêtre ;
+- activer « Surveiller le presse-papiers » : chaque lien YouTube copié rejoint la setlist.
+
+Un lien déjà en attente ou en cours est ignoré ; un retour sous le champ dit ce qui a été ajouté.
+Le titre réel de chaque lien s'affiche dès qu'il est lu, avant même la conversion.
+
+État d'une piste, lisible sans la couleur : numéro scotché en jaune pendant la conversion, titre
+rayé au marqueur une fois le MP3 prêt, croix sur fond rose en cas d'échec (le message dit quoi
+faire), rayure en pointillé si annulée. Au survol, un bouton par ligne retire, annule, affiche le
+fichier dans l'Explorateur ou relance ; mêmes actions avec Suppr, Entrée, double-clic ou clic
+droit. « Vider les terminés » retire les pistes prêtes et annulées, les échecs restent.
+
+Quand la setlist est terminée, une notification Windows donne le bilan : la fenêtre peut rester
+en arrière-plan.
+
+### Réglages
+
+En haut de la fenêtre : dossier de sortie (par défaut `~/Music/YouTube MP3`), débit MP3 (par
+défaut 192 kbit/s), « Playlists entières » (pour un lien de vidéo issue d'une playlist, convertir
+toute la playlist, dans un sous-dossier à son nom, pistes numérotées) et la surveillance du
+presse-papiers. Tout est mémorisé d'une session à l'autre, taille de fenêtre comprise. Les réglages
+s'appliquent aux liens ajoutés ensuite.
 
 Un MP3 déjà présent n'est ni retéléchargé ni réécrit : relancer une playlist ne récupère que les
 pistes manquantes.
 
+### Journal
+
+Le pied de fenêtre affiche la dernière ligne du journal, avec une pastille jaune pendant une
+conversion et rose après un problème. « Journal » le déplie ; « Détail technique » y ajoute la
+sortie brute de yt-dlp et ffmpeg.
+
 ## Maintenance
 
 YouTube modifie régulièrement son site, ce qui casse yt-dlp jusqu'à sa prochaine version. Symptôme :
-des vidéos qui se convertissaient échouent toutes. Remède : bouton « Mettre à jour yt-dlp », puis
+des vidéos qui se convertissaient échouent toutes. Remède : bouton « yt-dlp … » en pied de fenêtre, puis
 relancer l'application. Équivalent en ligne de commande :
 
 ```powershell
 uv pip install --python .venv\Scripts\python.exe --upgrade "yt-dlp[default]"
 ```
 
-Journal de l'application, à consulter en cas d'échec :
+Le journal complet (niveau DEBUG pour l'application) est aussi écrit sur disque :
 `%LOCALAPPDATA%\youtubemp3\YouTube MP3\youtubemp3.log`.
 
 ## Tests
@@ -80,16 +112,27 @@ demandent un accès réseau et ffmpeg.
 src/youtubemp3/
 ├── config.py           # Valeurs par défaut : débits, dossier, modèles de noms de fichier
 ├── core/               # Métier pur, sans I/O
-│   ├── urls.py         # Analyse et normalisation des liens YouTube
+│   ├── urls.py         # Analyse des liens YouTube, découpe d'un bloc de liens
 │   ├── options.py      # Demande de conversion → options yt-dlp
-│   └── progress.py     # Notifications yt-dlp → avancement affichable
+│   ├── progress.py     # Notifications yt-dlp → avancement affichable
+│   └── queue.py        # Setlist : file d'attente, états, textes affichés
 ├── io/                 # Accès externes
 │   ├── dependencies.py # Localisation de ffmpeg et du moteur JavaScript
 │   ├── downloader.py   # Exécution de la conversion
+│   ├── metadata.py     # Lecture du titre et de la durée d'un lien
 │   └── updater.py      # Mise à jour de yt-dlp
 ├── gui/
+│   ├── assets/         # Polices Barlow (OFL), icônes, chevron
+│   ├── theme.py        # Palette, polices, icônes, feuille de style Qt
+│   ├── setlist.py      # Modèle et dessin de la setlist
+│   ├── widgets.py      # Interrupteur, champ de liens, feuille scotchée
+│   ├── log_panel.py    # Journal en direct, replié ou déplié
+│   ├── log_bridge.py   # Relais du module logging vers l'interface
 │   ├── main_window.py  # Fenêtre principale
-│   └── workers.py      # Fils d'exécution (conversion, mise à jour)
-└── app.py              # Démarrage : journal, préférences, fenêtre
+│   └── workers.py      # Fils d'exécution (conversion, titres, mise à jour)
+└── app.py              # Démarrage : journal, thème, préférences, fenêtre
 tests/                  # Miroir de src/youtubemp3/
 ```
+
+La direction visuelle (« la setlist de scène ») est décrite dans `DESIGN.md` ; le contexte produit
+dans `PRODUCT.md`.
