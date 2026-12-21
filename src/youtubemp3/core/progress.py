@@ -18,6 +18,7 @@ class ProgressUpdate:
         fraction: Avancement du téléchargement entre 0 et 1, `None` si la taille est inconnue.
         track_index: Rang de la piste dans la playlist (à partir de 1), `None` hors playlist.
         track_count: Nombre de pistes de la playlist, `None` hors playlist.
+        speed_bytes_per_second: Débit de téléchargement, `None` s'il est inconnu.
     """
 
     phase: ProgressPhase
@@ -25,6 +26,7 @@ class ProgressUpdate:
     fraction: float | None
     track_index: int | None
     track_count: int | None
+    speed_bytes_per_second: float | None = None
 
 
 def parse_download_progress(payload: dict[str, Any]) -> ProgressUpdate | None:
@@ -63,6 +65,7 @@ def parse_download_progress(payload: dict[str, Any]) -> ProgressUpdate | None:
         fraction=fraction,
         track_index=info.get("playlist_index"),
         track_count=info.get("n_entries"),
+        speed_bytes_per_second=payload.get("speed") if phase == "downloading" else None,
     )
 
 
@@ -109,8 +112,52 @@ def describe_progress(update: ProgressUpdate) -> str:
         prefix = f"[{update.track_index}/{update.track_count}] "
     if update.phase == "converting":
         return f"{prefix}Conversion en MP3 : {update.title}"
-    percentage = "" if update.fraction is None else f" ({update.fraction * 100:.0f} %)"
-    return f"{prefix}Téléchargement : {update.title}{percentage}"
+    details = []
+    if update.fraction is not None:
+        details.append(f"{update.fraction * 100:.0f} %")
+    if update.speed_bytes_per_second:
+        details.append(format_speed(update.speed_bytes_per_second))
+    suffix = f" ({', '.join(details)})" if details else ""
+    return f"{prefix}Téléchargement : {update.title}{suffix}"
+
+
+def format_duration(total_seconds: float) -> str:
+    """Écrit une durée de morceau au format minutes:secondes, ou heures au-delà.
+
+    Args:
+        total_seconds: Durée en secondes, positive.
+
+    Returns:
+        Durée lisible, par exemple `5:29` ou `1:02:03`.
+
+    Example:
+        >>> format_duration(329)
+        '5:29'
+    """
+    hours, remainder = divmod(round(total_seconds), 3600)
+    minutes, seconds = divmod(remainder, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes}:{seconds:02d}"
+
+
+def format_speed(bytes_per_second: float) -> str:
+    """Écrit un débit de téléchargement à la française.
+
+    Args:
+        bytes_per_second: Débit en octets par seconde, positif.
+
+    Returns:
+        Débit en ko/s sous 1 Mo/s, en Mo/s au-delà, avec une virgule décimale.
+
+    Example:
+        >>> format_speed(3_250_000)
+        '3,1 Mo/s'
+    """
+    mebibyte = 1024 * 1024
+    if bytes_per_second < mebibyte:
+        return f"{bytes_per_second / 1024:.0f} ko/s"
+    return f"{bytes_per_second / mebibyte:.1f} Mo/s".replace(".", ",")
 
 
 def describe_result(produced_files: list[Path]) -> str:

@@ -117,6 +117,53 @@ def parse_youtube_url(text: str) -> YoutubeLink:
     return YoutubeLink(video_id=video_id, playlist_id=playlist_id)
 
 
+@dataclass(frozen=True, slots=True)
+class LinkBatch:
+    """Résultat de l'analyse d'un texte susceptible de contenir plusieurs liens.
+
+    Attributes:
+        links: Liens YouTube valides, sans doublon, dans l'ordre d'apparition.
+        rejected: Fragments qui ressemblaient à un lien mais n'ont pas pu être exploités.
+    """
+
+    links: list[YoutubeLink]
+    rejected: list[str]
+
+
+def split_youtube_links(text: str) -> LinkBatch:
+    """Extrait tous les liens YouTube d'un bloc de texte collé ou déposé.
+
+    Les liens peuvent être séparés par des retours à la ligne, des espaces, des virgules ou
+    des points-virgules. Les mots qui ne ressemblent pas à un lien (pas de point ni de
+    barre oblique) sont ignorés en silence ; les autres, s'ils ne sont pas exploitables,
+    sont signalés dans `rejected`.
+
+    Args:
+        text: Texte libre, par exemple plusieurs liens copiés depuis un navigateur.
+
+    Returns:
+        Les liens valides dédoublonnés et les fragments rejetés.
+
+    Example:
+        >>> batch = split_youtube_links("https://youtu.be/dQw4w9WgXcQ vimeo.com/1")
+        >>> len(batch.links), batch.rejected
+        (1, ['vimeo.com/1'])
+    """
+    links: list[YoutubeLink] = []
+    rejected: list[str] = []
+    for fragment in re.split(r"[\s,;]+", text):
+        if "." not in fragment and "/" not in fragment:
+            continue
+        try:
+            link = parse_youtube_url(fragment)
+        except InvalidYoutubeUrlError:
+            rejected.append(fragment)
+            continue
+        if link not in links:
+            links.append(link)
+    return LinkBatch(links=links, rejected=rejected)
+
+
 def _extract_video_id_from_youtube_path(
     path_segments: list[str],
     query: dict[str, list[str]],

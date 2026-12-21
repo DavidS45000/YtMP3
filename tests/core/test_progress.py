@@ -8,6 +8,7 @@ from youtubemp3.core.progress import (
     ProgressUpdate,
     describe_progress,
     describe_result,
+    format_speed,
     overall_fraction,
     parse_download_progress,
 )
@@ -102,6 +103,34 @@ def test_overall_fraction_covers_single_and_playlist(
 def test_describe_progress_formats_status_line(update: ProgressUpdate, expected_text: str) -> None:
     """Vérifie la ligne d'état affichée pour chaque phase."""
     assert describe_progress(update) == expected_text
+
+
+def test_parse_download_progress_keeps_speed_while_downloading() -> None:
+    """Vérifie que le débit est conservé pendant le téléchargement."""
+    payload = {"status": "downloading", "downloaded_bytes": 1, "total_bytes": 2, "speed": 2048.0}
+
+    update = parse_download_progress(payload)
+
+    assert update is not None and update.speed_bytes_per_second == 2048.0
+
+
+def test_describe_progress_includes_speed_when_known() -> None:
+    """Vérifie que le débit s'ajoute au pourcentage dans la ligne d'état."""
+    update = ProgressUpdate("downloading", "Titre", 0.5, None, None, 3_250_000)
+
+    assert describe_progress(update) == "Téléchargement : Titre (50 %, 3,1 Mo/s)"
+
+
+@pytest.mark.parametrize(
+    ("bytes_per_second", "expected_text"),
+    [(512_000, "500 ko/s"), (1_048_576, "1,0 Mo/s"), (3_250_000, "3,1 Mo/s")],
+)
+def test_format_speed_switches_unit_at_one_megabyte(
+    bytes_per_second: float,
+    expected_text: str,
+) -> None:
+    """Vérifie le passage de ko/s à Mo/s et la virgule décimale."""
+    assert format_speed(bytes_per_second) == expected_text
 
 
 @pytest.mark.parametrize(
