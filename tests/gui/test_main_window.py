@@ -9,6 +9,7 @@ from PySide6.QtCore import QEventLoop, QMimeData, QObject, QPointF, QSettings, Q
 from PySide6.QtGui import QDropEvent, QGuiApplication
 from PySide6.QtWidgets import QApplication
 
+from youtubemp3.config import DEFAULT_BITRATE_KBPS
 from youtubemp3.core.options import ConversionRequest
 from youtubemp3.core.progress import ProgressUpdate
 from youtubemp3.gui import main_window as main_window_module
@@ -16,7 +17,9 @@ from youtubemp3.gui.main_window import (
     SETTING_BITRATE,
     SETTING_INCLUDE_PLAYLISTS,
     SETTING_OUTPUT_DIRECTORY,
+    SETTING_VERSION,
     SETTING_WATCH_CLIPBOARD,
+    SETTINGS_VERSION,
     MainWindow,
 )
 from youtubemp3.io.metadata import LinkMetadata
@@ -364,7 +367,8 @@ def test_settings_are_restored_and_saved(
     """Vérifie que les préférences de la session précédente sont reprises puis enregistrées."""
     monkeypatch.setattr(main_window_module, "MetadataThread", FakeMetadataThread)
     settings.setValue(SETTING_OUTPUT_DIRECTORY, str(tmp_path / "Musique"))
-    settings.setValue(SETTING_BITRATE, 320)
+    settings.setValue(SETTING_VERSION, SETTINGS_VERSION)
+    settings.setValue(SETTING_BITRATE, 256)
     settings.setValue(SETTING_WATCH_CLIPBOARD, True)
 
     main_window = MainWindow(settings)
@@ -377,7 +381,7 @@ def test_settings_are_restored_and_saved(
     main_window.playlist_switch.setChecked(True)
     main_window.close()
 
-    assert restored == (tmp_path / "Musique", 320, True, "Musique")
+    assert restored == (tmp_path / "Musique", 256, True, "Musique")
     assert settings.value(SETTING_INCLUDE_PLAYLISTS, type=bool) is True
 
 
@@ -392,8 +396,32 @@ def test_unknown_saved_bitrate_falls_back_to_default(
 
     main_window = MainWindow(settings)
 
-    assert main_window.bitrate_combo.currentData() == 192
+    assert main_window.bitrate_combo.currentData() == DEFAULT_BITRATE_KBPS
     main_window.close()
+
+
+def test_default_bitrate_is_mp3_maximum(window: MainWindow) -> None:
+    """Vérifie qu'une première ouverture convertit à 320 kbit/s, maximum du MP3."""
+    assert window.bitrate_combo.currentData() == 320
+    assert window.bitrate_combo.currentText() == "MP3 320 kbit/s · max"
+
+
+def test_old_settings_move_to_new_default_bitrate(
+    application: QApplication,
+    settings: QSettings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Vérifie que l'ancien débit par défaut, enregistré d'office, passe au maximum une fois."""
+    monkeypatch.setattr(main_window_module, "MetadataThread", FakeMetadataThread)
+    settings.setValue(SETTING_BITRATE, 192)
+
+    main_window = MainWindow(settings)
+    migrated_bitrate = main_window.bitrate_combo.currentData()
+    main_window.close()
+
+    assert migrated_bitrate == 320
+    assert settings.value(SETTING_VERSION, type=int) == SETTINGS_VERSION
+    assert settings.value(SETTING_BITRATE, type=int) == 320
 
 
 def test_clipboard_link_prefills_input(

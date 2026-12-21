@@ -10,7 +10,8 @@ APPLICATION_NAME = "YouTube MP3"
 ORGANIZATION_NAME = "youtubemp3"
 
 AUDIO_BITRATES_KBPS: tuple[int, ...] = (128, 192, 256, 320)
-DEFAULT_BITRATE_KBPS = 192
+# Maximum du format MP3 : la source YouTube (Opus ou AAC) est réencodée avec le moins de perte.
+DEFAULT_BITRATE_KBPS = 320
 
 DEFAULT_OUTPUT_DIRECTORY = Path.home() / "Music" / "YouTube MP3"
 

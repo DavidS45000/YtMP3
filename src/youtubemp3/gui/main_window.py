@@ -62,6 +62,9 @@ SETTING_BITRATE = "bitrate_kbps"
 SETTING_INCLUDE_PLAYLISTS = "include_playlists"
 SETTING_WATCH_CLIPBOARD = "watch_clipboard"
 SETTING_GEOMETRY = "window_geometry"
+SETTING_VERSION = "settings_version"
+# Version 2 : débit par défaut passé de 192 à 320 kbit/s.
+SETTINGS_VERSION = 2
 FEEDBACK_DURATION_MS = 6000
 DWMWA_USE_IMMERSIVE_DARK_MODE = 20
 DWMWA_CAPTION_COLOR = 35
@@ -177,9 +180,12 @@ class MainWindow(QMainWindow):
         self.directory_button.setIcon(theme.icon("folder", theme.STAGE_TEXT, 16))
         self.directory_button.clicked.connect(self._choose_output_directory)
         self.bitrate_combo = QComboBox()
-        self.bitrate_combo.setToolTip("Qualité des MP3 : 192 kbit/s suffit pour l'écoute courante")
+        self.bitrate_combo.setToolTip(
+            "Débit des MP3 : 320 kbit/s est le maximum du format, le plus fidèle à la source"
+        )
         for bitrate_kbps in AUDIO_BITRATES_KBPS:
-            self.bitrate_combo.addItem(f"MP3 {bitrate_kbps} kbit/s", userData=bitrate_kbps)
+            suffix = " · max" if bitrate_kbps == max(AUDIO_BITRATES_KBPS) else ""
+            self.bitrate_combo.addItem(f"MP3 {bitrate_kbps} kbit/s{suffix}", userData=bitrate_kbps)
         self.bitrate_combo.currentIndexChanged.connect(self._save_settings)
         self.playlist_switch = ToggleSwitch("Playlists entières")
         self.playlist_switch.setToolTip(
@@ -288,6 +294,10 @@ class MainWindow(QMainWindow):
         saved_directory = self._settings.value(SETTING_OUTPUT_DIRECTORY, "", type=str)
         self._set_output_directory(Path(saved_directory or DEFAULT_OUTPUT_DIRECTORY))
         saved_bitrate = self._settings.value(SETTING_BITRATE, DEFAULT_BITRATE_KBPS, type=int)
+        if self._settings.value(SETTING_VERSION, 1, type=int) < SETTINGS_VERSION:
+            # Les versions précédentes enregistraient l'ancien débit par défaut à chaque
+            # fermeture, sans choix de l'utilisateur : on repart du nouveau défaut.
+            saved_bitrate = DEFAULT_BITRATE_KBPS
         bitrate_index = self.bitrate_combo.findData(saved_bitrate)
         if bitrate_index < 0:
             bitrate_index = self.bitrate_combo.findData(DEFAULT_BITRATE_KBPS)
@@ -309,6 +319,7 @@ class MainWindow(QMainWindow):
             # Chaque réglage restauré émet son signal : enregistrer à ce moment écraserait
             # les réglages suivants, pas encore relus.
             return
+        self._settings.setValue(SETTING_VERSION, SETTINGS_VERSION)
         self._settings.setValue(SETTING_OUTPUT_DIRECTORY, str(self._output_directory))
         self._settings.setValue(SETTING_BITRATE, self.bitrate_combo.currentData())
         self._settings.setValue(SETTING_INCLUDE_PLAYLISTS, self.playlist_switch.isChecked())

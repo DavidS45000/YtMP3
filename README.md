@@ -68,10 +68,14 @@ en arrière-plan.
 ### Réglages
 
 En haut de la fenêtre : dossier de sortie (par défaut `~/Music/YouTube MP3`), débit MP3 (par
-défaut 192 kbit/s), « Playlists entières » (pour un lien de vidéo issue d'une playlist, convertir
-toute la playlist, dans un sous-dossier à son nom, pistes numérotées) et la surveillance du
-presse-papiers. Tout est mémorisé d'une session à l'autre, taille de fenêtre comprise. Les réglages
-s'appliquent aux liens ajoutés ensuite.
+défaut 320 kbit/s, le maximum du format), « Playlists entières » (pour un lien de vidéo issue
+d'une playlist, convertir toute la playlist, dans un sous-dossier à son nom, pistes numérotées) et
+la surveillance du presse-papiers. Tout est mémorisé d'une session à l'autre, taille de fenêtre
+comprise. Les réglages s'appliquent aux liens ajoutés ensuite.
+
+Le meilleur flux audio de YouTube (Opus ou AAC, environ 130 à 160 kbit/s) est toujours choisi
+comme source. Le passer en MP3 à 320 kbit/s n'ajoute pas de qualité à la source, mais c'est le
+réencodage qui en perd le moins ; compter environ 2,4 Mo par minute.
 
 Un MP3 déjà présent n'est ni retéléchargé ni réécrit : relancer une playlist ne récupère que les
 pistes manquantes.
