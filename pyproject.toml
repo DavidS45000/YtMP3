@@ -1,0 +1,37 @@
+[project]
+name = "youtubemp3"
+version = "0.1.0"
+description = "Application desktop qui convertit une vidéo ou une playlist YouTube en MP3."
+requires-python = ">=3.13"
+dependencies = [
+    "pyside6>=6.8",
+    "yt-dlp[default]>=2026.12.12",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0", "pytest-cov>=7.0", "ruff>=0.17"]
+
+[project.gui-scripts]
+youtubemp3 = "youtubemp3.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "A", "C4", "SIM", "PTH", "RUF", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=src --cov-report=term-missing"
+markers = [
+    "slow: test lent (plusieurs secondes)",
+    "integration: test qui sollicite le réseau, ffmpeg ou YouTube",
+]
